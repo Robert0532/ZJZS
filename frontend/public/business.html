@@ -8296,14 +8296,15 @@ window.addEventListener('scroll',()=>$('#hd').classList.toggle('sc',window.scrol
     else if(PAGES[h]){ hidePortal(); }
   });
 
-  /* 内页返回入口 —— 对接补丁B：内嵌于宿主驾驶舱时，「← 大屏」/侧栏 logo 直接通知宿主返回其商务采购大屏，
-     不再进入本页自带的大屏首页（过渡页）；单独打开本页时维持原行为 */
+  /* 内页返回入口 —— 对接补丁B：内嵌于宿主系统（/cockpit-biz、驾驶舱）时，「← 大屏」/侧栏 logo 直接返回数智驾驶舱首页
+     /cockpit-home；单独打开本页时维持原行为（返回本页自带大屏首页） */
   function dswBackToHost(){
-    /* 直接在 iframe 内返回本页大屏首页；同时通知宿主（若有 cockpit 返回逻辑） */
-    if(typeof showPortal==='function'){ showPortal(); }
     if(window.parent&&window.parent!==window){
-      try{ window.parent.postMessage({v3home:true},"*"); }catch(e){}
+      try{ window.top.location.href='/cockpit-home'; return; }catch(e){}
+      try{ window.parent.location.href='/cockpit-home'; return; }catch(e){}
+      try{ window.parent.postMessage({v3home:true},"*"); }catch(e){ return; }
     }
+    if(typeof showPortal==='function'){ showPortal(); }
   }
   var hr=document.querySelector('#hd .hr');
   if(hr){
