@@ -6182,6 +6182,16 @@ var Fr={},Gr={};var Wr,Hr=function(){function t(t,e,n){var i=this;this._sleepAft
   function openCSys(board, pg) {
     if (pg === undefined) { pg = board; board = "con"; }
     if (!canBoard(board)) return;
+    /* 设计管理板块：进入系统后加载资料库导出的「设计管理驾驶舱」独立页（design.html），
+       替换原有内置浅色子系统。子页自带完整导航；点其「← 大屏」通过 dsgExit 消息通知本页卸载 iframe。 */
+    if (board === "dsg") {
+      var dsgHost = document.getElementById("csx");
+      if (!dsgHost) return;
+      dsgHost.innerHTML = '<iframe src="design.html" title="设计管理驾驶舱" ' +
+        'style="position:absolute;inset:0;width:100%;height:100%;border:0;background:#f4f6fa"></iframe>';
+      dsgHost.classList.add("on");
+      return;
+    }
     var def = sysDef(board);
     if (board === "dsg" && pg === "pj") def.pages.pj = dsgPjPage(CURPJN);   /* v25：先建档案页再过存在性检查 */
     if (!def.pages[pg]) pg = "ov";
@@ -6761,6 +6771,11 @@ var Fr={},Gr={};var Wr,Hr=function(){function t(t,e,n){var i=this;this._sleepAft
 
   window.addEventListener("message", function (e) {
     if (e.data && e.data.v3dsw) { DSW_READY = true; return; }  /* 对接版副本握手：本地副本在位 */
+    if (e.data && e.data.dsgExit) {  /* 设计管理独立页「← 大屏」：卸载 iframe，回到本页驾驶舱 */
+      var h = document.getElementById("csx");
+      if (h) { h.classList.remove("on"); h.innerHTML = ""; }
+      return;
+    }
     if (e.data && e.data.v3home) {  /* 系统内「← 大屏」：直接回商务采购大屏，不再进其过渡页 */
       V3PEND = "";
       closeSys();
