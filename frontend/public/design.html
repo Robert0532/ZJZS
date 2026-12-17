@@ -1733,8 +1733,8 @@ body[data-bus] .pt-kpi.t-crit .v b{color:#ff9d92}
 #csx .zrk.green{--kc:#2f9e6e}#csx .zrk.amber{--kc:#d99a2b}#csx .zrk.red{--kc:#c0504d}#csx .zrk.blue{--kc:#2f7fe0}#csx .zrk.purple{--kc:#7559d1}
 #csx .zrk.clk{cursor:pointer;transition:.15s}
 #csx .zrk.clk:hover{border-color:#b9cde8;box-shadow:0 4px 14px rgba(20,50,90,.1)}
-#csx .zr-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:12px;align-items:start}
-#csx .zr-s4{grid-column:span 4}#csx .zr-s5{grid-column:span 5}#csx .zr-s7{grid-column:span 7}#csx .zr-s8{grid-column:span 8}#csx .zr-s12{grid-column:span 12}
+#csx .zr-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:12px;align-items:stretch}
+#csx .zr-s4{grid-column:span 4}#csx .zr-s5{grid-column:span 5}#csx .zr-s6{grid-column:span 6}#csx .zr-s7{grid-column:span 7}#csx .zr-s8{grid-column:span 8}#csx .zr-s12{grid-column:span 12}
 #csx .zr-stack{display:flex;flex-direction:column;gap:12px;min-width:0}
 #csx .zr-card{background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:var(--sh);overflow:hidden;min-width:0}
 #csx .zr-card .zh{display:flex;align-items:center;gap:7px;padding:10px 13px 8px;border-bottom:1px solid #eef2f8;flex-wrap:wrap}
@@ -1927,6 +1927,45 @@ body[data-bus] .pt-kpi.t-crit .v b{color:#ff9d92}
 #csx .pj-city .cb i{display:block;height:100%;background:linear-gradient(90deg,#2f8fe6,#6bb8ff)}
 #csx .pj-city .cv{flex:0 0 64px;text-align:right;color:#41546a;font-variant-numeric:tabular-nums}
 #csx .pj-scroll{max-height:560px;overflow-y:auto}
+/* ===== 方案B：卡片等高端正 + 内容铺满（消除空白） ===== */
+/* 1) 卡片成为纵向 flex 容器，内容区 zb 撑满卡片剩余高度 */
+#csx .zr-grid>.zr-card,#csx .zr-grid>.zr-stack>.zr-card{display:flex;flex-direction:column}
+#csx .zr-grid>.zr-card>.zh,#csx .zr-grid>.zr-stack>.zr-card>.zh{flex:0 0 auto}
+#csx .zr-grid>.zr-card>.zb,#csx .zr-grid>.zr-stack>.zr-card>.zb{flex:1;min-height:0;display:flex;flex-direction:column}
+/* 2) stack 容器内的卡片等分高度 */
+#csx .zr-grid>.zr-stack{flex:1}
+#csx .zr-grid>.zr-stack>.zr-card{flex:1;min-height:0}
+/* 3) 内容区内部：条形/列表/表格撑满并分布，消除卡片内底部空白 */
+#csx .zr-grid .zb>.pj-bars{flex:1;justify-content:space-around}
+#csx .zr-grid .zb>.pj-scroll{flex:1;max-height:none;height:100%}
+#csx .zr-grid .zb>.pj-citylist{flex:1;max-height:none;justify-content:space-around}
+#csx .zr-grid .zb>.pj-alerts{flex:1;justify-content:space-around}
+#csx .zr-grid .zb>.pj-chips{flex:1;align-content:center}
+#csx .zr-grid .zb>.pj-stack{flex:1;align-content:space-evenly}
+/* 4) 地图卡片：地图盒子保持固定高宽比，不随 flex 拉伸（否则底图垂直居中留白） */
+#csx .zr-grid .zb>.pj-mapbox{flex:0 0 480px;height:480px}
+/* 4b) 项目清单(xmlb)：城市排行列表限高可滚动，行高回落到地图自然高度——地图下方空白消除、两卡等高对齐 */
+#csx #pjCityRank{flex:0 1 auto;height:498px;max-height:498px;min-height:0;overflow-y:auto;justify-content:flex-start}
+/* 5) 趋势图/规则/专业维度等 zr 内容撑满 */
+#csx .zr-grid .zb>.zr-trend{flex:1;display:flex;align-items:center}
+#csx .zr-grid .zb>.zr-trend svg{height:auto;max-height:100%}
+#csx .zr-grid .zb>.zr-rules{flex:1;justify-content:space-around}
+/* 6) 单个 zb 内多个块时（如生产情况 bars+note），让 bars 吸收剩余高度 */
+#csx .zr-grid .zb>.pj-bars+.zr-note,#csx .zr-grid .zb>.pj-chips+.zr-note{margin-top:auto}
+/* ===== 设计总览(ov)重排：红框(KPI+地图)保持不动，红框外卡片等高铺满 ===== */
+/* 行内卡片等高；地图卡片(含.ov-map)排除，保持原布局 */
+#csx #ovRoot .qz-grid{align-items:stretch}
+#csx #ovRoot .qz-grid>.qz-card:not(:has(.ov-map)){display:flex;flex-direction:column}
+#csx #ovRoot .qz-grid>.qz-card:not(:has(.ov-map))>.zh{flex:0 0 auto}
+#csx #ovRoot .qz-grid>.qz-card:not(:has(.ov-map))>.zb{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:space-around}
+/* 右侧 ov-stack：撑满行高，两卡片均分且内容铺满 */
+#csx #ovRoot .qz-grid>.ov-stack{flex:1;display:flex;flex-direction:column}
+#csx #ovRoot .qz-grid>.ov-stack>.qz-card{flex:1;min-height:0;display:flex;flex-direction:column}
+#csx #ovRoot .qz-grid>.ov-stack>.qz-card>.zh{flex:0 0 auto}
+#csx #ovRoot .qz-grid>.ov-stack>.qz-card>.zb{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:space-around}
+/* 内容块不推荐伸缩，仅让表格滚动区吸收剩余高度 */
+#csx #ovRoot .zb>.qz-bars,#csx #ovRoot .zb>.ov-issues,#csx #ovRoot .zb>.ov-minis,#csx #ovRoot .zb>.ov-tiles{flex:0 0 auto}
+#csx #ovRoot .zb>.qz-scroll{flex:1;min-height:0;max-height:none}
 @media(max-width:1380px){
   #csx .pj-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
@@ -2103,6 +2142,43 @@ body[data-bus] .pt-kpi.t-crit .v b{color:#ff9d92}
 #csx .zs-rv{flex:0 0 66px;text-align:right;color:#48617f;font-variant-numeric:tabular-nums;white-space:nowrap}
 #csx .zs-stack{display:flex;flex-direction:column;gap:12px;min-width:0}
 #csx .zs-stack>.qz-card{width:100%}
+/* 驻场响应(mapRow)：右侧两卡 flex 等高铺满，与地图卡片底部齐平，内容区可滚动无空白 */
+#csx .zs-mapgrid>.zs-stack>.qz-card{flex:1;min-height:0;display:flex;flex-direction:column}
+#csx .zs-mapgrid>.zs-stack>.qz-card>.zh{flex:0 0 auto}
+#csx .zs-mapgrid>.zs-stack>.qz-card>.zb{flex:1;min-height:0;overflow-y:auto}
+/* 驻场响应(structureRow/tableRow)：同排卡片等高铺满，内容纵向分布，消除卡片底部空白并对齐 */
+#csx #zsRoot .qz-grid.zs-fill{align-items:stretch}
+#csx #zsRoot .qz-grid.zs-fill>.qz-card{display:flex;flex-direction:column}
+#csx #zsRoot .qz-grid.zs-fill>.qz-card>.zh{flex:0 0 auto}
+#csx #zsRoot .qz-grid.zs-fill>.qz-card>.zb{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:space-around}
+#csx #zsRoot .qz-grid.zs-fill>.qz-card .qz-scroll{max-height:none;flex:1;min-height:0;overflow-y:auto}
+@media(max-width:1280px){#csx #zsRoot .qz-grid.zs-fill:has(.qz-s8)>.qz-card{grid-column:span 12}}
+/* 全院总览(q0)：红框(顶栏KPI + 双线趋势图卡 qz-s8)保持不变；其余卡片等高铺满、内容均匀分布，消除底部空白与错位 */
+#csx #qzRoot .qh-row{align-items:stretch}
+#csx #qzRoot .qh-row>.qz-card:not(.qz-s8){display:flex;flex-direction:column}
+#csx #qzRoot .qh-row>.qz-card:not(.qz-s8)>.zh{flex:0 0 auto}
+#csx #qzRoot .qh-row>.qz-card:not(.qz-s8)>.zb{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:space-around}
+#csx #qzRoot .qh-row>.qz-card>.zb .qz-scroll{max-height:none;flex:1;min-height:0;overflow-y:auto}
+/* 设计图审/巡检(bOverview)：柱状图/条状图随等高卡片铺满，消除卡片内空白 */
+#csx #qzRoot .qh-row>.qz-card>.zb .qz-vbars{flex:1;min-height:150px;height:auto}
+#csx #qzRoot .qh-row>.qz-card>.zb .qz-bars{align-self:stretch}
+/* 质量奖罚(scroll:false 直列表)：表头对齐顶部、表格行撑满卡片，消除行内空白与错位 */
+#csx #qzRoot .qh-row>.qz-card>.zb:has(>table){justify-content:flex-start}
+#csx #qzRoot .qh-row>.qz-card>.zb>table{flex:1;height:100%}
+/* riskRow：卡片外包一层 qz-s4，需让 wrapper 也等高并传递 flex */
+#csx #qzRoot .qh-row>.qz-s4{display:flex;flex-direction:column;min-width:0}
+#csx #qzRoot .qh-row>.qz-s4>.qz-card{flex:1;min-height:0;display:flex;flex-direction:column}
+#csx #qzRoot .qh-row>.qz-s4>.qz-card>.zh{flex:0 0 auto}
+#csx #qzRoot .qh-row>.qz-s4>.qz-card>.zb{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:space-around}
+@media(max-width:1280px){#csx #qzRoot .qh-row>.qz-card,#csx #qzRoot .qh-row>.qz-s4{grid-column:span 12}}
+/* 报奖情况(#kjRoot)：三卡等高铺满，消除柱状图(高)与条形图(矮)落差空白，条形行纵向均匀分布 */
+#csx #kjRoot .qh-row{align-items:stretch}
+#csx #kjRoot .qh-row>.qz-card{display:flex;flex-direction:column;min-width:0}
+#csx #kjRoot .qh-row>.qz-card>.zh{flex:0 0 auto}
+#csx #kjRoot .qh-row>.qz-card>.zb{flex:1;min-height:0;display:flex;flex-direction:column}
+#csx #kjRoot .qh-row>.qz-card>.zb .qz-bars{flex:1;min-height:0;justify-content:space-around}
+#csx #kjRoot .qh-row>.qz-card>.zb .qz-vbars{flex:1;min-height:150px;height:auto}
+@media(max-width:1280px){#csx #kjRoot .qh-row>.qz-card{grid-column:span 12}}
 #csx .zs-minis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:9px}
 #csx .zs-minis>div{background:#f7fafe;border:1px solid #e8f0f9;border-radius:8px;padding:6px 5px;text-align:center}
 #csx .zs-minis b{display:block;font-size:15px;font-weight:700;color:#1f4e8c;line-height:1.3;font-variant-numeric:tabular-nums}
@@ -5529,13 +5605,13 @@ var Fr={},Gr={};var Wr,Hr=function(){function t(t,e,n){var i=this;this._sleepAft
       mods: [
         { type: "donut", t: "专利类型", sub: "项 · 12", center: "12|项专利",
           data: [["发明专利", 6, "#7559d1"], ["实用新型", 6, "#12a5a5"]] },
+        { type: "bars", t: "申报趋势", sub: "项",
+          data: [["2022", 6], ["2023", 9], ["2024", 8], ["2025", 11], ["2026", 12]] },
         { type: "table", t: "专利申报进度及明细", sub: "按类型",
           head: ["专利名称", "类型", "负责人", "状态", "判定"], w: [40, 18, 14, 16, 12], al: "llllr",
           rows: [["一种幕墙挂件节点结构", "发明专利", "李强", "已授权", "正常"],
             ["净化工程密闭门构造", "实用新型", "周工", "实质审查", "在办"],
-            ["模块化吊顶龙骨体系", "发明专利", "陈立", "已授权", "正常"]] },
-        { type: "bars", t: "申报趋势", sub: "项",
-          data: [["2022", 6], ["2023", 9], ["2024", 8], ["2025", 11], ["2026", 12]] }
+            ["模块化吊顶龙骨体系", "发明专利", "陈立", "已授权", "正常"]] }
       ]
     },
     rs: {
@@ -7200,7 +7276,7 @@ var Fr={},Gr={};var Wr,Hr=function(){function t(t,e,n){var i=this;this._sleepAft
   }
   function zrsListCard() {
     var doms = ZRS.doms.map(function (d) { return '<option value="' + d[0] + '">' + d[0] + '</option>'; }).join("");
-    return '<section class="zr-card zr-s8"><div class="zh"><i></i><h3>指标清单（21 项 / 100 分）</h3>' +
+    return '<section class="zr-card zr-s12"><div class="zh"><i></i><h3>指标清单（21 项 / 100 分）</h3>' +
       '<span class="sub">点行展开 · 考核标准与 12.4 完成情况</span></div><div class="zb">' +
       '<div class="zr-flt"><div class="zr-seg" data-zrseg="cat"><b data-v="all" class="on">全部 21</b>' +
       '<b data-v="主要工作指标">主要工作指标 6</b><b data-v="重点工作指标">重点工作指标 15</b></div></div>' +
@@ -7322,13 +7398,13 @@ var Fr={},Gr={};var Wr,Hr=function(){function t(t,e,n){var i=this;this._sleepAft
       '<span><b>口径</b>：取「1-院责任书」（' + ZRS.meta.code + '，院长 ' + ZRS.meta.head + '），时点 2026-12-04；权重、得分取表内分值列，达成率按表内完成情况折算</span>' +
       '<span><b>覆盖</b>：主要工作指标 6 项 / 50 分 · 重点工作指标 15 项 / 50 分 · 10 个指标域</span></div>' +
       '<div class="zr">' + zrsKpis() +
-      '<div class="zr-grid">' + zrsListCard() +
-      '<div class="zr-s4 zr-stack">' +
-      '<section class="zr-card"><div class="zh"><i></i><h3>考核节点得分趋势</h3><span class="sub">表内小计 · 满分 100</span></div>' +
+      '<div class="zr-grid">' + zrsListCard() + '</div>' +
+      '<div class="zr-grid">' +
+      '<section class="zr-card zr-s6"><div class="zh"><i></i><h3>考核节点得分趋势</h3><span class="sub">表内小计 · 满分 100</span></div>' +
       '<div class="zb">' + zrsTrend() + '<div class="zr-note"><span>6.18：93 分</span><span>7.20：91 分</span><span>12.4：99 分</span></div></div></section>' +
-      '<section class="zr-card"><div class="zh"><i></i><h3>指标域权重与得分</h3><span class="sub">分</span></div>' +
+      '<section class="zr-card zr-s6"><div class="zh"><i></i><h3>指标域权重与得分</h3><span class="sub">分</span></div>' +
       '<div class="zb">' + zrsWeight() + '</div></section>' +
-      '</div></div>' +
+      '</div>' +
       '<div class="zr-grid">' +
       '<section class="zr-card zr-s7"><div class="zh"><i></i><h3>专业维度分解</h3><span class="sub">截至 12-04 · 按表内分专业口径</span></div>' +
       '<div class="zb">' + zrsSpec() + '</div></section>' +
@@ -8092,9 +8168,6 @@ var FZ={"mq":{"name":"孙广彬","role":"副院长","score":"88","items":[["主�
     var ch4 = pjBars(pjPairs(pjCnt(DEC, function (o) { return o.nature; }), 8), { u: " 项", cls: "p" });
     var ch5 = pjBars(pjMqTypeCount(), { u: " 条", cls: "t" });
     var ch6 = pjBars(pjMonthlyPlan().filter(function (x) { return x[1] > 0; }), { u: " 项", cls: "a" });
-    var ac = {};
-    alerts.forEach(function (x) { var k = pjAlertCat(x.a); ac[k] = (ac[k] || 0) + 1; });
-    var ch7 = pjBars(pjPairs(ac), { u: " 条" });
     return '<div class="pj-ov">' + kp +
       '<div class="zr-grid">' +
       pjCard("设计任务结构", "按专业板块 · 项", ch1, "zr-s4") +
@@ -8105,8 +8178,7 @@ var FZ={"mq":{"name":"孙广彬","role":"副院长","score":"88","items":[["主�
       pjCard("幕墙设计类型", "任务条数 · 条", ch5, "zr-s4") +
       pjCard("月度计划输出（2026）", "设计输出节点 · 项", ch6, "zr-s4") +
       '</div><div class="zr-grid">' +
-      pjCard("预警类型汇总", "按规则命中条数", ch7, "zr-s4") +
-      '<section class="zr-card zr-s8"><div class="zh"><i></i><h3>预警项目清单（前 12）</h3><span class="sub">点击行查看项目详情</span></div><div class="zb">' + pjAlertTable(alerts, 12) + '</div></section>' +
+      '<section class="zr-card zr-s12"><div class="zh"><i></i><h3>预警项目清单（前 12）</h3><span class="sub">点击行查看项目详情</span></div><div class="zb">' + pjAlertTable(alerts, 12) + '</div></section>' +
       '</div></div>';
   }
 
@@ -8723,10 +8795,10 @@ var QZ_PAGES, qzShell, qzInit;
         return '<div class="qz-risk"><b title="' + e(x.proj) + '">' + e(short(x.proj, 24)) + '</b><em>' + (valKey === 'deduct' ? x.v + ' 分' : (valKey === 'days' ? x.days + ' 天' : x.v + ' 分')) + '</em><span>' + e(subFn ? subFn(x) : (x.dept || '')) + '</span></div>';
       }).join('') + '</div>';
     }
-    var riskRow = '<div class="qz-grid"><div class="qz-s4">' + card('图审低分项目（＜80 分）', '最低分 TOP5', riskList(hm.riskLow, 'v', function (x) { return x.dept + ' · ' + x.person; }), '') + '</div>' +
+    var riskRow = '<div class="qz-grid qh-row"><div class="qz-s4">' + card('图审低分项目（＜80 分）', '最低分 TOP5', riskList(hm.riskLow, 'v', function (x) { return x.dept + ' · ' + x.person; }), '') + '</div>' +
       '<div class="qz-s4">' + card('处罚重点（扣分）', '累计扣分 TOP5', riskList(hm.riskPen, 'deduct', function (x) { return x.dept + ' · ' + x.person + ' · ' + x.n + ' 次'; }), '') + '</div>' +
       '<div class="qz-s4">' + card('超期未巡预警', '长期未巡检项目', riskList(hm.riskWarn, 'days', function (x) { return x.mgr; }), '') + '</div></div>';
-    return '<div>' + kp + '<div class="qz-grid">' + trendCard + procCard + '</div><div class="qz-grid">' + dualCard + revCard + insCard + '</div>' + riskRow +
+    return '<div>' + kp + '<div class="qz-grid qh-row">' + trendCard + procCard + '</div><div class="qz-grid qh-row">' + dualCard + revCard + insCard + '</div>' + riskRow +
       '<div class="qz-footnote">口径：设计端双环节（设计图审 4176 条 · 设计巡检 1201 条），数据基准 2026-12-07；不含施工巡检。低分阈值＜80 分；超期未巡按上次巡检日期起算。</div></div>';
   }
 
@@ -8759,10 +8831,10 @@ var QZ_PAGES, qzShell, qzInit;
       var top = Object.keys(p.cats || {}).sort(function (a, c) { return p.cats[c] - p.cats[a]; }).slice(0, 2).map(function (c) { return c + ' ' + p.cats[c]; }).join(' / ');
       return [i + 1, '<b>' + e(p.name) + '</b>', fmt(p.n), p.proj_n, e(p.dept || '—'), top || '—'];
     });
-    return '<div>' + kp + '<div class="qz-grid">' + card(M.name + '月度问题趋势', '条 · 2026 年', mv, 's6') + card('问题类型构成（全专业）', Object.keys(b.cat_counts).length + ' 类', bars(cats, { u: ' 条' }), 's6') + '</div>' +
-      '<div class="qz-grid">' + card('设计部所对比', '问题数 / 项目数 / 均值', table({ head: ['部所', '问题', '项目', '人数', '均/项', '主要类型'], rows: deptRows, w: [16, 14, 12, 12, 12, 34], al: 'lrrrrl' }), 's6') +
+    return '<div>' + kp + '<div class="qz-grid qh-row">' + card(M.name + '月度问题趋势', '条 · 2026 年', mv, 's6') + card('问题类型构成（全专业）', Object.keys(b.cat_counts).length + ' 类', bars(cats, { u: ' 条' }), 's6') + '</div>' +
+      '<div class="qz-grid qh-row">' + card('设计部所对比', '问题数 / 项目数 / 均值', table({ head: ['部所', '问题', '项目', '人数', '均/项', '主要类型'], rows: deptRows, w: [16, 14, 12, 12, 12, 34], al: 'lrrrrl' }), 's6') +
       card('片区（经理部）对比', '问题数 / 项目数 / 人数 / 均/项', table({ head: ['经理部', '问题', '项目', '人数', '均/项'], rows: mgrRows, w: [34, 18, 16, 16, 16], al: 'lrrrr' }), 's6') + '</div>' +
-      '<div class="qz-grid">' + card('问题最多项目 TOP10', '条', table({ head: ['#', '项目', '问题', '主责人'], rows: topProj, w: [6, 58, 14, 22], al: 'llrl' }), 's6') +
+      '<div class="qz-grid qh-row">' + card('问题最多项目 TOP10', '条', table({ head: ['#', '项目', '问题', '主责人'], rows: topProj, w: [6, 58, 14, 22], al: 'llrl' }), 's6') +
       card('问题最多责任人 TOP10', '条', table({ head: ['#', '责任人', '问题', '项目', '所属', '主要类型'], rows: topPer, w: [6, 16, 12, 12, 22, 32], al: 'llrrll' }), 's6') + '</div></div>';
   }
   function bRegion(k) {
@@ -8917,10 +8989,10 @@ var QZ_PAGES, qzShell, qzInit;
     var scoreDeptRows = sa.deptList.map(function (d) { return [d.name, d.avg, d.min, d.n]; });
     var personRows = pa.personList.slice(0, 12).map(function (p, i) { return [i + 1, '<b>' + e(p.name) + '</b>', p.n, p.deduct.toFixed(2), e((p.depts || []).join(' / '))]; });
     var multi = sa.personList.filter(function (p) { return p.n >= 2; }).slice(0, 12).map(function (p, i) { return [i + 1, '<b>' + e(p.name) + '</b>', p.avg, p.n]; });
-    return '<div>' + kp + '<div class="qz-grid">' + card('处罚类型分析', '按问题类型 · 次', typeBars, 's6') + card('图审得分分布', '样本量 · 个', distBars, 's6') + '</div>' +
-      '<div class="qz-grid">' + card('部所处罚对比', '次数 / 扣分', table({ head: ['部所', '处罚', '扣分', '均扣/次'], rows: deptRows, w: [34, 20, 22, 24], al: 'lrrr', scroll: false }), 's6') +
+    return '<div>' + kp + '<div class="qz-grid qh-row">' + card('处罚类型分析', '按问题类型 · 次', typeBars, 's6') + card('图审得分分布', '样本量 · 个', distBars, 's6') + '</div>' +
+      '<div class="qz-grid qh-row">' + card('部所处罚对比', '次数 / 扣分', table({ head: ['部所', '处罚', '扣分', '均扣/次'], rows: deptRows, w: [34, 20, 22, 24], al: 'lrrr', scroll: false }), 's6') +
       card('部所平均得分（含样本量）', '均分 / 最低 / 样本', table({ head: ['部所', '平均分', '最低分', '样本'], rows: scoreDeptRows, w: [34, 22, 22, 22], al: 'lrrr', scroll: false }), 's6') + '</div>' +
-      '<div class="qz-grid">' + card('责任人处罚 TOP12', '次数 / 扣分', table({ head: ['#', '责任人', '次数', '扣分', '所属'], rows: personRows, w: [8, 26, 18, 20, 28], al: 'llrrl', scroll: false }), 's6') +
+      '<div class="qz-grid qh-row">' + card('责任人处罚 TOP12', '次数 / 扣分', table({ head: ['#', '责任人', '次数', '扣分', '所属'], rows: personRows, w: [8, 26, 18, 20, 28], al: 'llrrl', scroll: false }), 's6') +
       card('多份样本责任人 · 均分排行', '样本≥2 · 均分', table({ head: ['#', '责任人', '均分', '样本'], rows: multi, w: [10, 40, 28, 22], al: 'llrr', scroll: false }), 's6') + '</div></div>';
   }
   function penList() {
@@ -9288,7 +9360,7 @@ var KJ_PAGES, kjShell, kjInit;
       sel('kjPlate', [['all', '全部板块'], ['内装', '内装'], ['幕墙', '幕墙'], ['洁净', '洁净'], ['BIM', 'BIM']], ST.plate) +
       '<input id="kjQ" type="search" placeholder="搜索奖项、项目、机构、部所或获奖人员" value="' + e(ST.q) + '" maxlength="40"><span class="qz-cnt">共 <b>' + flt.length + '</b> / ' + list.length + ' 项 · 点击行查看详情</span></div>';
     return '<div>' + kp +
-      '<div class="qz-grid">' + card('获奖板块分布', '项 · 按设计专业归口', plateBars, 'qz-s4') +
+      '<div class="qz-grid qh-row">' + card('获奖板块分布', '项 · 按设计专业归口', plateBars, 'qz-s4') +
       card('获奖等级分布', '项 · 金奖/一等奖计最高等级', lvlBars, 'qz-s4') + card('获奖月份分布', '项 · 按颁奖时间', mBars, 'qz-s4') + '</div>' +
       '<div class="qz-grid">' + card('2026 年设计获奖明细', '已获奖 28 · 个人奖 5 · 待补支撑证书 12', fltBar +
         table({ head: ['#', '奖项名称', '项目 / 成果', '获奖等级', '板块', '专业 / 部所', '时间', '分类', '获奖人员'], rows: rows, w: [4, 21, 24, 8, 6, 12, 8, 8, 9], al: 'lllllllll', maxh: 520 }), 'qz-s12') + '</div>' +
@@ -9385,7 +9457,7 @@ var KJ_PAGES, kjShell, kjInit;
       sel('kjScan', [['all', '全部扫描件状态'], ['已收到扫描件', '已收到扫描件'], ['未到刊发时间', '未到刊发时间']], ST.scan) +
       '<input id="kjQ" type="search" placeholder="搜索论文名称、期刊、编号、作者或部所" value="' + e(ST.q) + '" maxlength="40"><span class="qz-cnt">共 <b>' + flt.length + '</b> / ' + list.length + ' 篇 · 点击行查看详情</span></div>';
     return '<div>' + kp +
-      '<div class="qz-grid">' + card('论文部所分布', '篇', dBars, 'qz-s4') +
+      '<div class="qz-grid qh-row">' + card('论文部所分布', '篇', dBars, 'qz-s4') +
       card('发表期刊分布', '篇', jBars, 'qz-s4') + card('发表月份分布', '篇 · 2026 年', mBars, 'qz-s4') + '</div>' +
       '<div class="qz-grid">' + card('2026 年度论文明细', '5 篇 · 已收扫描件 ' + scanOk + ' 篇', fltBar +
         table({ head: ['#', '论文名称 / 时间', '期刊 / 编号', '发表时间', '部所', '署名作者', '扫描件'], rows: rows, w: [4, 29, 18, 10, 9, 17, 13], al: 'lllllll', maxh: 480 }), 'qz-s12') + '</div>' +
@@ -9761,7 +9833,7 @@ var ZS_PAGES, zsShell, zsInit;
       }).join('') + '</div>' +
         '<div class="qz-footnote" style="margin-top:6px">项目按驻场项目名归并（如“深圳自然博物馆/项目”合并）；选择城市后此处切换为该城市驻场人员与项目。</div>', 'qz-s4');
     }
-    return '<div class="qz-grid">' + card('全国驻场分布地图', '中国陆域 · 城市级落点 · ' + (ST.month === 0 ? '2026年1—11月' : '2026年' + ST.month + '月'), body, 'qz-s8') +
+    return '<div class="qz-grid zs-mapgrid">' + card('全国驻场分布地图', '中国陆域 · 城市级落点 · ' + (ST.month === 0 ? '2026年1—11月' : '2026年' + ST.month + '月'), body, 'qz-s8') +
       '<div class="qz-s4 zs-stack">' + card('城市驻场排行 TOP10', '按' + MNAME[ST.metric] + ' · <b class="zs-link" data-zact="clearcity">全部城市</b>', rank, '') + card2 + '</div></div>';
   }
   function structureRow(ctx) {
@@ -9779,7 +9851,7 @@ var ZS_PAGES, zsShell, zsInit;
     // 按分管条线汇总（领导）
     var lc = count(struct, function (r) { return r[12]; });
     var lKeys = Object.keys(lc).sort(function (a, b) { return lc[b] - lc[a]; }).slice(0, 5);
-    return '<div class="qz-grid">' +
+    return '<div class="qz-grid zs-fill">' +
       card('专业构成', '按驻场人次 · ' + (ST.city || '全部城市'), majorBars +
         '<div class="qz-footnote">口径：填报“专业”字段归一（装饰／幕墙／洁净／机电及其他含电气·给排水·暖通·智能化·BIM）；花名册归口为部所/组。</div>', 'qz-s4') +
       card('岗位分工结构', '按人次 · 填报岗位归一', bars(rRows, { u: ' 人次', cls: 'g', sort: false }) +
@@ -9825,7 +9897,7 @@ var ZS_PAGES, zsShell, zsInit;
       '<div class="zs-sub" style="margin-top:10px">驻场天数分档（' + (ST.month === 0 ? '累计' : ST.month + '月') + '）</div>' +
       bars(dBins, { u: ' 条', cls: 'a', sort: false }) +
       '<div class="qz-footnote">天数按“驻场时间段”切分到自然月、含首尾日；满月＝覆盖当月全部日历天（2月按28天）。</div>', 'qz-s4');
-    return '<div class="qz-grid">' + tbl + side + '</div>' +
+    return '<div class="qz-grid zs-fill">' + tbl + side + '</div>' +
       '<div class="qz-footnote">数据源：腾讯文档《设计院-驻场设计人员统计表》2026年1—11月页签（436 条记录 / 125 人）；组织与部所以《装饰设计院-花名册(2026年2月版)》分组汇总及在岗表为准（匹配 ' + R.filter(function (r) { return r[13] !== 'none'; }).length + ' / 436 条，待核 ' + R.filter(function (r) { return r[13] === 'none'; }).length + ' 条）；驻场时长为按自然月切分的折算天数，非原表直接字段；原表无响应时效字段，本页“响应”以驻场频次、跨月延续与天数分布近似呈现。</div>';
   }
 
@@ -9874,6 +9946,13 @@ var ZS_PAGES, zsShell, zsInit;
     var html = note + kpisHTML(ctx) + filterBar(tableN) + mapRow(mapRecs, ctx) + structureRow(ctx) + tableRow(ctx, tableN);
     root.innerHTML = html;
     bindRows();
+    /* 右侧卡片列高度对齐地图卡片（红框内不变）：stack 精确等于地图卡高度 */
+    (function () {
+      var mg = root.querySelector('.zs-mapgrid'); if (!mg) return;
+      var mapCard = mg.querySelector('.qz-s8'), stack = mg.querySelector('.zs-stack');
+      if (!mapCard || !stack) return;
+      stack.style.height = mapCard.getBoundingClientRect().height + 'px';
+    })();
     if (ST.focus) {
       var el = document.getElementById(ST.focus);
       if (el) { el.focus(); try { if (el.setSelectionRange) el.setSelectionRange(el.value.length, el.value.length); } catch (err) {} }
@@ -10377,7 +10456,18 @@ DSYS.ov = { t: "设计管理总览", crumb: "设计总览 / 设计管理总览" 
     if (mods.length === 2) {
       spans = hasTable ? mods.map(function (m) { return m.type === "table" ? 7 : 5; }) : [6, 6];
     } else if (mods.length === 3) {
-      spans = hasTable ? mods.map(function (m) { return m.type === "table" ? 12 : 6; }) : [4, 4, 4];
+      /* 重点事项页：第2个table(督办)+末尾list(分类)并排一行，首table保持整行 */
+      var twoTableOneList = mods.filter(function (m) { return m.type === "table"; }).length === 2 && mods[2].type === "list";
+      /* 服务认定页(p2)：满意度考评(bars)+关键岗位备案(table)并排一行，项目明细保持整行 */
+      var satiPair = mods[0].type === "table" && mods[1].type === "bars" && mods[2].type === "table" && String(mods[1].t || "").indexOf("满意度考评") >= 0;
+      /* 职级情况页(zj)：人员分布(bars)+职级考评(table)+职级结构(donut) 三卡同行对齐 */
+      var zjTriple = mods[0].type === "bars" && mods[1].type === "table" && mods[2].type === "donut" && String(mods[0].t || "").indexOf("职级人员分布") >= 0;
+      if (zjTriple) spans = [4, 4, 4];
+      else if (twoTableOneList || satiPair) spans = [12, 6, 6];
+      else spans = hasTable ? mods.map(function (m) { return m.type === "table" ? 12 : 6; }) : [4, 4, 4];
+    } else if (mods.length === 4 && mods[0].type === "cal" && mods[1].type === "calstat") {
+      /* 部门月历页：日历+统计保持整行，事项类型(list)+逾期事项(table)并排一行 */
+      spans = [12, 12, 6, 6];
     } else {
       spans = mods.map(function () { return 12; });
     }
